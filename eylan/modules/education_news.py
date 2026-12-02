@@ -14,45 +14,61 @@ class NewsConfig:
     language: str = "es"
 
 
-def _region_to_newsapi(region: str) -> tuple[str, str]:
-    """Mapea región tipo es-ES a (country, language) para NewsAPI."""
-    region = (region or "es-ES").strip()
-    lang = region.split("-")[0].lower() if "-" in region else region.lower()
-    country = region.split("-")[1].lower() if "-" in region else ""
-    # NewsAPI top-headlines country solo admite códigos concretos; fallback seguro.
-    allowed_countries = {
-        "ae","ar","at","au","be","bg","br","ca","ch","cn","co","cu","cz","de","eg",
-        "fr","gb","gr","hk","hu","id","ie","il","in","it","jp","kr","lt","lv","ma",
-        "mx","my","ng","nl","no","nz","ph","pl","pt","ro","rs","ru","sa","se","sg",
-        "si","sk","th","tr","tw","ua","us","ve","za",
+def _region_to_gnews(region: str) -> tuple[str, str]:
+    """Mapea región tipo es-ES a (lang, country) para GNews."""
+    region = (region or "es-ES").strip().replace("_", "-")
+    if "-" in region:
+        lang, country = region.split("-", 1)
+        lang = lang.lower().strip()
+        country = country.lower().strip()
+    else:
+        lang = region.lower().strip()
+        country = ""
+
+    allowed_langs = {
+        "ar", "zh", "nl", "en", "fr", "de", "el", "hi", "it", "ja",
+        "ml", "mr", "no", "pt", "ro", "ru", "es", "sv", "ta", "te", "uk",
     }
-    if country not in allowed_countries:
-        country = "us" if lang == "en" else "mx" if lang == "es" else ""
-    if len(lang) != 2:
+    allowed_countries = {
+        "au", "br", "ca", "cn", "eg", "fr", "de", "gr", "hk", "in",
+        "ie", "il", "it", "jp", "nl", "no", "pk", "pe", "ph", "pt",
+        "ro", "ru", "sg", "es", "se", "ch", "tw", "ua", "gb", "us",
+    }
+
+    if lang not in allowed_langs:
         lang = "es"
-    return country, lang
+    if country not in allowed_countries:
+        defaults = {
+            "es": "es", "en": "us", "pt": "br", "fr": "fr", "de": "de",
+            "it": "it", "nl": "nl", "ru": "ru", "ja": "jp", "zh": "cn",
+            "ar": "eg", "hi": "in",
+        }
+        country = defaults.get(lang, "us")
+    return lang, country
 
 
 def search_news(query: str, *, api_key: str, region: str = "es-ES", max_results: int = 6) -> list[SearchResult]:
-    """Consulta noticias usando NewsAPI. Devuelve [] si no hay API key o falla."""
+    """Consulta noticias usando GNews API. Devuelve [] si no hay API key o falla."""
     api_key = (api_key or "").strip()
     if not api_key:
         return []
 
-    country, language = _region_to_newsapi(region)
+    lang, country = _region_to_gnews(region)
     headers = {"User-Agent": "Eylan/1.0"}
     timeout = 10
+    max_n = max(1, min(max_results, 10))  # GNews permite máximo 10
 
-    # 1) Intentar /everything con la consulta (mejor para temas específicos como educación).
+    # 1) /search para consultas específicas (mejor para temas como educación).
     try:
         params = {
             "q": query,
-            "language": language,
-            "sortBy": "publishedAt",
-            "pageSize": max(1, min(max_results, 20)),
-            "apiKey": api_key,
+            "lang": lang,
+            "country": country,
+            "max": max_n,
+            "sortby": "publishedAt",
+            "apikey": api_key,
         }
-        resp = requests.get("https://newsapi.org/v2/everything", params=params, headers=headers, timeout=timeout)
+        resp = requests.get("https://gnews.io/api/v4/search", params=params, headers=headers, timeout=timeout)
         if resp.ok:
             data = resp.json()
             articles = data.get("articles") or []
@@ -62,18 +78,15 @@ def search_news(query: str, *, api_key: str, region: str = "es-ES", max_results:
     except Exception:
         pass
 
-    # 2) Fallback: top-headlines por país/categoría cuando la consulta es general.
+    # 2) Fallback: top-headlines por país/idioma.
     try:
         params = {
-            "pageSize": max(1, min(max_results, 20)),
-            "apiKey": api_key,
+            "lang": lang,
+            "country": country,
+            "max": max_n,
+            "apikey": api_key,
         }
-        if country:
-            params["country"] = country
-        # Si la query parece categoría/tema, usar q; si no, al menos traer titulares.
-        if query:
-            params["q"] = query
-        resp = requests.get("https://newsapi.org/v2/top-headlines", params=params, headers=headers, timeout=timeout)
+        resp = requests.get("https://gnews.io/api/v4/top-headlines", params=params, headers=headers, timeout=timeout)
         if resp.ok:
             data = resp.json()
             articles = data.get("articles") or []

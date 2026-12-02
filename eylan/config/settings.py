@@ -29,7 +29,7 @@ class Settings:
     gmail_smtp_port: int = 587
     save_gmail_in_keyring: str = "ask"  # ask|always|never
     news_region: str = "es-ES"
-    news_api_key: str = ""  # API key para consultas de noticias (p. ej. NewsAPI)
+    news_api_key: str = ""  # API key para consultas de noticias (GNews)
     # Voz
     tts_engine: str = "auto"  # auto|edge|sapi|command
     tts_voice: str = "es-ES-ElviraNeural"

@@ -4,7 +4,8 @@ import html
 import subprocess
 import sys
 from pathlib import Path
-from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtCore import Qt, QThread, QTimer, Signal
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QComboBox,
     QFrame,
@@ -16,6 +17,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSplitter,
     QTableWidget,
     QTableWidgetItem,
@@ -40,7 +42,7 @@ class VoiceListenWorker(QThread):
 
     def run(self) -> None:
         try:
-            text = self.stt.listen_once(seconds=5)
+            text = self.stt.listen_once(seconds=6)
             self.result.emit(text)
         except Exception as e:
             self.error.emit(str(e))
@@ -80,11 +82,17 @@ class EylanWindow(QMainWindow):
 
         self.setWindowTitle("Eylan - Asistente HUD")
         self.resize(1180, 720)
+        self._set_window_icon()
         self._load_theme()
         self._build_ui()
         greeting = self.assistant.greet()
         self._append_chat("Eylan", greeting)
         self.tts.speak(greeting)
+
+    def _set_window_icon(self) -> None:
+        icon_path = Path(__file__).resolve().parents[1] / "eylan.png"
+        if icon_path.exists():
+            self.setWindowIcon(QIcon(str(icon_path)))
 
     def _load_theme(self) -> None:
         qss_path = Path(__file__).resolve().parent / "theme.qss"
@@ -93,8 +101,13 @@ class EylanWindow(QMainWindow):
 
     def _build_ui(self) -> None:
         root = QWidget()
-        self.setCentralWidget(root)
         layout = QVBoxLayout(root)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setWidget(root)
+        self.setCentralWidget(scroll)
 
         header = QGroupBox("EYLAN HUD")
         header_layout = QVBoxLayout(header)
@@ -128,30 +141,21 @@ class EylanWindow(QMainWindow):
         btn_help = QPushButton("Mostrar comandos de ejemplo")
         btn_help.clicked.connect(self._show_help)
         status_layout.addWidget(btn_help)
-        btn_voice = QPushButton("Probar voz")
-        btn_voice.clicked.connect(self._test_voice)
-        status_layout.addWidget(btn_voice)
-        btn_list_voices = QPushButton("Listar voces del sistema")
-        btn_list_voices.clicked.connect(self._list_voices)
-        status_layout.addWidget(btn_list_voices)
-        btn_autostart = QPushButton("Activar inicio automático")
-        btn_autostart.clicked.connect(lambda: self._set_autostart(True))
-        status_layout.addWidget(btn_autostart)
-        btn_no_autostart = QPushButton("Desactivar inicio automático")
-        btn_no_autostart.clicked.connect(lambda: self._set_autostart(False))
-        status_layout.addWidget(btn_no_autostart)
         left_layout.addWidget(g_status)
 
         g_actions = QGroupBox("Acciones rápidas")
         actions_layout = QVBoxLayout(g_actions)
         for txt, cmd in [
             ("Noticias de educación", "noticias de educación"),
-            ("Generar actividad", "crea una actividad de matemáticas sobre fracciones para primaria de 30 minutos"),
-            ("Buscar en internet", "busca en internet metodologías activas de aprendizaje"),
+            ("Juegos de inglés en aula", "dame ejemplos de juegos que el docente de inglés pueda hacer en el aula con sus alumnos"),
+            ("Buscar en internet", "__focus_search__"),
             ("Revisar correo", "revisa mi correo"),
         ]:
             b = QPushButton(txt)
-            b.clicked.connect(lambda _, c=cmd: self._handle_input(c))
+            if cmd == "__focus_search__":
+                b.clicked.connect(self._focus_search)
+            else:
+                b.clicked.connect(lambda _, c=cmd: self._handle_input(c))
             actions_layout.addWidget(b)
         left_layout.addWidget(g_actions)
         left_layout.addStretch()
@@ -225,46 +229,6 @@ class EylanWindow(QMainWindow):
         )
         self._append_chat("Eylan", f"Probando voz ({self.tts.describe()}), {self.settings.user_title}.")
 
-    def _set_autostart(self, enable: bool) -> None:
-        script = Path(__file__).resolve().parents[1] / "tools" / "autostart.py"
-        action = "enable" if enable else "disable"
-        try:
-            proc = subprocess.run(
-                [sys.executable, str(script), action],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            msg = (proc.stdout or proc.stderr or "").strip()
-            if not msg:
-                msg = "Inicio automático actualizado."
-            self._append_chat("Eylan", msg)
-        except Exception as e:
-            self._append_chat("Eylan", f"No pude cambiar el inicio automático, {self.settings.user_title}: {e}")
-
-    def _list_voices(self) -> None:
-        lines = [f"Motor actual: {self.tts.describe()}"]
-        if sys.platform.startswith("win"):
-            try:
-                import pyttsx3  # type: ignore
-
-                eng = pyttsx3.init("sapi5")
-                voices = eng.getProperty("voices") or []
-                if voices:
-                    lines.append("\nVoces SAPI5 disponibles:")
-                    for v in voices:
-                        lines.append(f"- {getattr(v, 'name', '(sin nombre)')} | {getattr(v, 'id', '')}")
-                else:
-                    lines.append("\nNo se encontraron voces SAPI5.")
-            except Exception as e:
-                lines.append(f"\nNo se pudieron listar voces SAPI5: {e}")
-        else:
-            lines.append(
-                "\nEn Linux/macOS se usa Edge TTS (requiere internet). "
-                "Voces españolas de ejemplo: es-ES-ElviraNeural (femenina), es-ES-AlvaroNeural (masculina)."
-            )
-        QMessageBox.information(self, "Voces disponibles", "\n".join(lines))
-
     def _show_help(self) -> None:
         msg = (
             "Ejemplos de comandos, señor:\n\n"
@@ -286,6 +250,13 @@ class EylanWindow(QMainWindow):
         self.lbl_status.setObjectName("StatusWarn" if warn else "Status")
         self.lbl_status.style().unpolish(self.lbl_status)
         self.lbl_status.style().polish(self.lbl_status)
+
+    def _focus_search(self) -> None:
+        self.assistant.pending_action = "web_search_query"
+        self.txt_input.setPlaceholderText("Escriba qué desea buscar en internet, señor...")
+        self.txt_input.setFocus()
+        self._set_status("listo para buscar en internet")
+        self._append_chat("Eylan", f"¿Qué desea que busque en internet, {self.settings.user_title}? Escríbalo y pulse Enviar.")
 
     def _on_send(self) -> None:
         text = self.txt_input.text().strip()
@@ -312,7 +283,14 @@ class EylanWindow(QMainWindow):
             self._mail_items = res.mails
             self._refresh_mail_table()
         if res.speak:
-            self.tts.speak(res.text)
+            self.tts.speak(res.speak_text or res.text)
+        if getattr(res, "close_app", False):
+            self._set_status("cerrando...")
+            self.btn_send.setEnabled(False)
+            self._set_mic_enabled(False)
+            self.txt_input.setEnabled(False)
+            QTimer.singleShot(3500, self.close)
+            return
         self._set_status("en espera")
         self.btn_send.setEnabled(True)
         self._set_mic_enabled(True)
@@ -339,7 +317,8 @@ class EylanWindow(QMainWindow):
     def _on_listen(self) -> None:
         if self.listen_worker and self.listen_worker.isRunning():
             return
-        self._set_status("escuchando (5 segundos)...", warn=True)
+        self._set_status("escuchando (6 segundos)... hable ahora", warn=True)
+        self._append_chat("Eylan", f"Le escucho, {self.settings.user_title}... hable ahora.")
         self._set_mic_enabled(False, listening=True)
         self.listen_worker = VoiceListenWorker(self.stt)
         self.listen_worker.result.connect(self._on_listen_result)
@@ -350,7 +329,7 @@ class EylanWindow(QMainWindow):
         self._set_mic_enabled(True, listening=False)
         if not text.strip():
             self._set_status("no se detectó voz", warn=True)
-            self._append_chat("Eylan", f"No detecté voz, {self.settings.user_title}. Intente de nuevo.")
+            self._append_chat("Eylan", f"No detecté voz, {self.settings.user_title}. Intente de nuevo, hable cerca del micrófono.")
             return
         self._set_status("en espera")
         self.txt_input.setText(text)
@@ -359,6 +338,7 @@ class EylanWindow(QMainWindow):
     def _on_listen_error(self, err: str) -> None:
         self._set_mic_enabled(True, listening=False)
         self._set_status(f"error de voz: {err[:80]}", warn=True)
+        self._append_chat("Eylan", f"No se pudo capturar voz, {self.settings.user_title}. {err}")
         QMessageBox.warning(self, "Voz", f"No se pudo capturar voz, señor.\n{err}")
 
     def _refresh_mail_table(self) -> None:

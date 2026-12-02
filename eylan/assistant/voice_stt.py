@@ -49,15 +49,26 @@ class SpeechToText:
 
             gen = callback()
             next(gen)
-            with miniaudio.CaptureDevice(
-                input_format=miniaudio.SampleFormat.SIGNED16,
-                nchannels=1,
-                sample_rate=samplerate,
-                buffersize_msec=50,
-            ) as device:
-                device.start(gen)
-                time.sleep(seconds)
-                device.stop()
+            try:
+                with miniaudio.CaptureDevice(
+                    input_format=miniaudio.SampleFormat.SIGNED16,
+                    nchannels=1,
+                    sample_rate=samplerate,
+                    buffersize_msec=50,
+                ) as device:
+                    device.start(gen)
+                    time.sleep(seconds)
+                    device.stop()
+            except Exception:
+                # Fallback: dispositivo por defecto del sistema
+                with miniaudio.CaptureDevice(
+                    input_format=miniaudio.SampleFormat.SIGNED16,
+                    nchannels=1,
+                    sample_rate=samplerate,
+                ) as device:
+                    device.start(gen)
+                    time.sleep(seconds)
+                    device.stop()
 
             if not frames:
                 return None
@@ -85,8 +96,23 @@ class SpeechToText:
                 wf.setframerate(samplerate)
                 wf.writeframes(pcm)
             model = self._ensure_model()
-            segments, _ = model.transcribe(str(tmp), language="es")
-            return " ".join(s.text.strip() for s in segments).strip()
+            segments, info = model.transcribe(
+                str(tmp),
+                language="es",
+                beam_size=5,
+                vad_filter=True,
+                vad_parameters={"min_silence_duration_ms": 500},
+            )
+            text = " ".join(s.text.strip() for s in segments).strip()
+            # Evitar falsos positivos comunes de whisper en silencio.
+            hallucinations = {
+                "gracias por ver el video", "gracias por ver el vídeo",
+                "suscribete", "suscríbete", "subtítulos", "subtitulos",
+            }
+            norm = " ".join(text.lower().split())
+            if norm in hallucinations:
+                return ""
+            return text
         finally:
             try:
                 tmp.unlink()

@@ -7,7 +7,7 @@ Prototipo inicial de **Eylan**, un asistente de escritorio inspirado en la esté
 - **Interfaz HUD** con PySide6 (tema oscuro/cian).
 - **Interacción por voz y texto**: entrada por micrófono (faster-whisper/sounddevice) y respuesta por voz (edge-tts, fallback pyttsx3/miniaudio).
 - **IA local** mediante Ollama.
-- **Noticias** mediante NewsAPI (con API key) y respaldo a búsqueda web.
+- **Noticias** mediante GNews API (con API key) y respaldo a búsqueda web.
 - **Generador de actividades** para alumnos.
 - **Búsqueda en internet**.
 - **Gmail por IMAP** con confirmación obligatoria antes de agregar cuenta o consultar correo.
@@ -100,7 +100,7 @@ cp .env.example .env
 python main.py
 ```
 
-## Configurar noticias (NewsAPI)
+## Configurar noticias (GNews)
 
 En tu `.env` define la API key:
 
@@ -109,7 +109,8 @@ EYLAN_NEWS_API_KEY=tu_api_key_aqui
 EYLAN_NEWS_REGION=es-ES
 ```
 
-- `EYLAN_NEWS_API_KEY`: clave de [NewsAPI](https://newsapi.org/). Se carga como variable en `config/settings.py` y la usa el módulo de noticias.
+- `EYLAN_NEWS_API_KEY`: clave de [GNews](https://gnews.io/). Se carga como variable en `config/settings.py` y la usa el módulo de noticias (`modules/education_news.py`) vía el endpoint `https://gnews.io/api/v4/search`.
+- `EYLAN_NEWS_REGION` se mapea a `lang` y `country` de GNews (ej. `es-ES` -> `lang=es`, `country=es`).
 - Si la API no devuelve resultados o no hay key, Eylan usa búsqueda web como respaldo.
 
 ## Uso rápido

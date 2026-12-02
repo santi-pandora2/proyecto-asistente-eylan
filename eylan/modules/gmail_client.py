@@ -62,6 +62,14 @@ class GmailClient:
         except Exception:
             return None
 
+    def clear_saved_password(self, email_address: str) -> None:
+        if not keyring:
+            return
+        try:
+            keyring.delete_password(SERVICE_NAME, email_address)
+        except Exception:
+            pass
+
     def connect(self, email_address: str, password: str) -> None:
         # Validate credentials by logging in.
         imap = imaplib.IMAP4_SSL(self.host, self.port)
@@ -121,3 +129,21 @@ class GmailClient:
             return dt
         except Exception:
             return datetime.min
+
+
+def keyring_available_for(email_address: str) -> bool:
+    if not keyring:
+        return False
+    try:
+        return keyring.get_password(SERVICE_NAME, email_address) is not None
+    except Exception:
+        return False
+
+
+def clear_saved_gmail(email_address: str) -> None:
+    if not keyring:
+        return
+    try:
+        keyring.delete_password(SERVICE_NAME, email_address)
+    except Exception:
+        pass
