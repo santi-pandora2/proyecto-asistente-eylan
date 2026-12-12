@@ -4,11 +4,11 @@ Prototipo inicial de **Eylan**, un asistente de escritorio inspirado en la esté
 
 ## Qué incluye
 
-- **Interfaz HUD** con PySide6 (tema oscuro/cian).
+- **Interfaz HUD** con PySide6 (tema algo basado en jarvis el asistente de tonystark).
 - **Interacción por voz y texto**: entrada por micrófono (faster-whisper/sounddevice) y respuesta por voz (edge-tts, fallback pyttsx3/miniaudio).
 - **IA local** mediante Ollama.
-- **Noticias** mediante GNews API (con API key) y respaldo a búsqueda web.
-- **Generador de actividades** para alumnos.
+- **Noticias** medinte la api de gnews quje me permite consultar noticias sobre colombia
+- **Generador de actividades** para alumnos en este caso sovbre ingles.
 - **Búsqueda en internet**.
 - **Gmail por IMAP** con confirmación obligatoria antes de agregar cuenta o consultar correo.
 - Correos mostrados/ordenables por **Fecha** y **Título/Asunto**.
@@ -22,7 +22,7 @@ Eylan **siempre** pregunta antes de:
 Sin confirmación explícita del usuario (“sí”), no accede al correo.
 
 ## Requisitos
-
+los requisditos para esta aplicación de ia local son:
 - Python 3.10+ recomendado.
 - Linux (Kali) o Windows.
 - Para IA local: [Ollama](https://ollama.com/) instalado y un modelo descargado, por ejemplo:
@@ -84,7 +84,8 @@ Desactivarlo:
 ```bat
 .venv\Scripts\python.exe tools\autostart.py disable
 ```
-
+#desactivación#
+puede desactivarsze al decirle al agente hasta luego eylan
 ### Instalación manual (alternativa)
 
 ```bash
@@ -126,7 +127,7 @@ EYLAN_NEWS_REGION=es-ES
 
 ## Voz: Leonor (Loquendo TTS 7) y alternativa en Linux
 
-La carpeta `LEONOR ESPAÑA By SamyChanTutos` contiene un **instalador de la voz Leonor para Loquendo TTS 7** (Windows), no archivos de audio sueltos. Ese instalador necesita el **motor Loquendo TTS 7** y, según la copia, una licencia. No es una voz SAPI por sí sola y no funciona de forma nativa en Kali Linux.
+La carpeta `LEONOR ESPAÑA By SamyChanTutos`bajada dede internet contiene un **instalador de la voz Leonor para Loquendo TTS 7** (Windows), no archivos de audio sueltos. Ese instalador necesita el **motor Loquendo TTS 7** y, según la copia, una licencia. No es una voz SAPI por sí sola y no funciona de forma nativa en Kali Linux.
 
 Eylan incluye un selector de motor de voz (`EYLAN_TTS_ENGINE`):
 
@@ -173,6 +174,6 @@ Para probar la voz, usa el botón **“Probar voz”** en la interfaz.
 ## Limitaciones del prototipo
 
 - La voz depende de micrófono/audio del sistema y paquetes opcionales.
-- La búsqueda de noticias usa DuckDuckGo; la calidad depende de la disponibilidad de resultados.
+- La búsqueda de noticias usa DuckDuckGo para cuidar la proivacidad de sus usduaerios; la calidad depende de la disponibilidad de resultados.
 - IMAP de Gmail requiere configuración correcta de contraseña de aplicación.
-- No es un producto de Marvel; es una interfaz inspirada en HUD.
+- No es un producto de Marvel; es una interfaz inspirada en.
