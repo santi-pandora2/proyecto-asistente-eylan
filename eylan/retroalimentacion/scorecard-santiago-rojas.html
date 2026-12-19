@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Módulo 10 · Eylan · asistente docente · Santiago Rojas</title>
+  <style>
+*{box-sizing:border-box}html,body{margin:0;background:#edf2f1;color:#172d3a;font:13px/1.42 Arial,"Liberation Sans",Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;min-height:297mm;margin:10mm auto;background:white;padding:13mm 15mm;box-shadow:0 8px 28px #172d3a22}
+header{background:#103448;color:white;margin:-13mm -15mm 12px;padding:13mm 15mm 9mm;border-bottom:5px solid #c6ed63}h1{font-size:25px;margin:0 0 4px}header p{margin:0;color:#e1efec}.tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#c6ed63;font-weight:bold}
+.seal{float:right;border:2px solid #c6ed63;color:#c6ed63;border-radius:50%;width:72px;height:72px;text-align:center;padding-top:16px;font-size:9px;font-weight:bold;line-height:1.35}
+.meta{font-size:11px;margin-top:9px;color:#d4e4e7}.intro{font-size:14px;background:#fff7df;border-left:4px solid #e2aa36;padding:10px 12px;margin:12px 0}
+h2{font-size:15px;margin:14px 0 5px;color:#087d73}ul{margin:5px 0 0;padding-left:19px}li{margin:3px 0}.box{border:1px solid #d6e4df;border-radius:7px;padding:8px 10px;margin-top:8px}.good{background:#eff8f4}.next{background:#f4f7fa}.feedback{background:#eaf4f2;border:1px dashed #84b8aa;padding:10px 12px;margin-top:12px;border-radius:7px}.links{font-size:10px;color:#465b65;margin-top:10px;overflow-wrap:anywhere}.links p{margin:4px 0}.links a{color:#087d73}.foot{font-size:9px;color:#526772;border-top:1px solid #d6e4df;padding-top:7px;margin-top:10px}
+.manual{background:#eff8f4;border-left:4px solid #087d73;padding:8px 12px;margin-top:8px}.manual b{color:#075d57}
+@page{size:A4;margin:0}@media print{html,body{background:white}.page{margin:0;box-shadow:none;min-height:297mm;padding:12mm 14mm}header{margin:-12mm -14mm 10px;padding:12mm 14mm 8mm}.intro{margin:9px 0}.box{margin-top:6px}h2{margin-top:10px}}
+section p{margin:6px 0 2px}.feedback b,.manual b{display:block}
+@media screen and (max-width:850px){.page{width:100%;min-height:auto;margin:0;padding:24px}header{margin:-24px -24px 12px;padding:24px}.seal{width:58px;height:58px;padding-top:12px;font-size:8px}h1{font-size:21px;padding-right:64px}}
+header .tag{margin-right:82px}.name-long h1{font-size:22px}
+.sources-note{margin:5px 0 0}.feedback p + p{margin-top:5px}
+@media print{.name-long h1{font-size:21px}.sources-note{margin-top:3px}}
+
+  
+header .seal{display:flex;align-items:center;justify-content:center;padding:0}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="seal">COGNITUS</div>
+    <div class="tag">Módulo 10 · Proyecto final</div>
+    <h1>Santiago Rojas</h1>
+    <p>Eylan · asistente docente</p>
+    <div class="meta">4 de diciembre de 2026</div>
+  </header>
+  <div class="intro"><b>En pocas palabras</b><br>Eylan es un asistente de escritorio pensado para un docente de inglés. La demo mostró interacción por voz y consulta de mensajes. El valor para el docente se puede precisar con pruebas en su rutina.</div>
+  <section>
+    <h2>Lo que hizo</h2>
+    <ul>
+      <li>Mostró la interfaz, hizo una consulta por voz y, tras resolver la autenticación, enseñó información de mensajes. También presentó noticias y propuestas de actividades.</li>
+      <li>El repositorio de Eylan incluye la interfaz en Python con PySide6, transcripción local de voz y un cliente de Gmail por IMAP.</li>
+    </ul>
+  </section>
+  <section class="box good">
+    <h2>Lo que está bien</h2>
+    <ul>
+      <li>La voz y la identidad propia le dan un punto de partida claro para una interacción manos libres.</li>
+      <li>La demostración y el repositorio documentan un flujo de confirmación para conectar y consultar cuentas de correo.</li>
+    </ul>
+  </section>
+  <section class="box next">
+    <h2>Qué conviene aclarar</h2>
+    <ul>
+      <li>Acordar con el docente un caso concreto, como preparar una actividad con sus materiales, y comprobar cuánto tiempo le ahorra en una semana.</li>
+      <li>Observar en esa prueba cómo responde cuando el usuario interrumpe la voz o cuando el correo requiere volver a autenticarse.</li>
+    </ul>
+  </section>
+  <section class="manual">
+    <b>Comentarios de Pablo</b>
+    <p>Valoró la identidad del agente y la voz. Recomendó trabajar directamente con su hermano para especializar el asistente en tareas docentes y comprobar que le ahorre tiempo.</p>
+  </section>
+  <section class="manual">
+    <b>Comentarios de William</b>
+    <p>Santiago, me gustó mucho la personalidad que le diste a Eylan y la posibilidad de interactuar con él por voz. Me parece muy interesante que quieras aprovechar la inteligencia artificial para facilitarle el trabajo a tu hermano.</p><p>Te dejo un par de recomendaciones técnicas. Aprovecharía el modelo local que ya tienes con Ollama para generar actividades personalizadas a partir del material que utiliza tu hermano en sus clases. También implementaría una memoria por grupo que permita recordar los temas trabajados, el nivel de inglés y las dificultades que han tenido los estudiantes.</p><p>Imagínate que tu hermano pudiera decirle a Eylan «prepárame una actividad para reforzar lo que más se les dificultó a los muchachos en la clase pasada». Creo que ahí empezarías a sacarle mucho más provecho a tu asistente.</p>
+  </section>
+  <div class="links">
+    <p><b>Fuentes</b> · Llamada 01:05:07–01:24:45 · <a href="https://t.me/c/1003993202481/1790/5942">Notas en Telegram (5942–5953)</a> · <a href="https://github.com/santi-pandora2/proyecto-asistente-eylan/blob/360349607b58ff05bda828546eed2ee30da8dc1e/eylan/README.md">README de Eylan leído en GitHub</a></p>
+    
+  </div>
+  <div class="foot">Llamada, notas y lectura de documentación y código del repositorio. Los comentarios corresponden a lo registrado en la sesión.</div>
+</main>
+</body>
+</html>
